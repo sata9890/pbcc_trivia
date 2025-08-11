@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Picnic Basket Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#8d0e12; /* PBCC deep red */
+    --ink:#1a1a1a;
+    --paper:#fff;
+    --muted:#f6f6f7;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color:var(--ink);
+    background:#111 url('https://sp-ao.shortpixel.ai/client/to_auto,q_glossy,ret_img,w_900,h_648/https://pbcatering.com/wp-content/uploads/2020/07/Picnic_basket_Buffalo_gals_Cravings_Catering_delivery.jpg') center/cover fixed no-repeat;
+  }
+  .overlay{
+    position:fixed; inset:0; background:linear-gradient(to bottom right, rgba(141,14,18,.70), rgba(0,0,0,.55));
+  }
+  .wrap{
+    position:relative; z-index:1; min-height:100%;
+    display:grid; grid-template-rows:auto 1fr auto;
+  }
+  header{
+    display:flex; gap:16px; align-items:center;
+    padding:16px 20px;
+    backdrop-filter:saturate(1.1) blur(6px);
+  }
+  header img{height:56px; width:auto; border-radius:4px; background:#fff}
+  header h1{
+    margin:0; font-family:Montserrat, sans-serif; font-weight:800; letter-spacing:.2px; color:#fff; font-size:clamp(20px,3vw,28px)
+  }
+  header h1 small{display:block; font-weight:600; opacity:.85; font-size:.7em}
+  main{display:grid; place-items:center; padding:20px}
+  .card{
+    width:min(900px,95vw); background:var(--paper); border-radius:16px; box-shadow:0 12px 40px rgba(0,0,0,.25);
+    display:grid; grid-template-columns:1.3fr .9fr; overflow:hidden;
+  }
+  .left{padding:28px}
+  .right{background:var(--muted); border-left:1px solid #e7e7ea; padding:20px}
+  .pill{
+    display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px;
+    background:#fff; border:1px solid #eee; font-size:12px; color:#444; margin-right:6px
+  }
+  .qtext{font-size:clamp(18px,2.6vw,22px); font-weight:600; margin:14px 0 16px}
+  .answers{display:grid; gap:10px}
+  .answers button{
+    text-align:left; padding:14px 16px; border:1px solid #e8e8ee; border-radius:12px; background:#fff; cursor:pointer; font:inherit
+  }
+  .answers button:hover{border-color:#d0d0d9}
+  .answers button.correct{border-color:#19a974; background:#eafff2}
+  .answers button.wrong{border-color:#d93737; background:#fff0f0}
+  .actions{display:flex; justify-content:space-between; align-items:center; margin-top:14px}
+  .btn{
+    appearance:none; border:0; border-radius:12px; padding:12px 16px; font-weight:700; cursor:pointer
+  }
+  .btn.primary{background:var(--brand); color:#fff}
+  .btn.secondary{background:#eee}
+  .meta{display:flex; flex-wrap:wrap; gap:8px}
+  .progress{height:8px; border-radius:999px; background:#eee; overflow:hidden; margin:14px 0}
+  .bar{height:100%; width:0; background:var(--brand); transition:width .35s}
+  .leader{list-style:none; padding:0; margin:0; display:grid; gap:8px}
+  .leader li{background:#fff; border:1px solid #eee; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between}
+  .you{background:#fff7ea !important; border-color:#ffd699 !important}
+  .muted{color:#666; font-size:12px}
+  footer{color:#fff; padding:12px 16px; font-size:12px; text-align:center; opacity:.9}
+  .modal{position:fixed; inset:0; display:grid; place-items:center; background:rgba(0,0,0,.50); z-index:4}
+  .modal .sheet{width:min(520px,92vw); background:#fff; border-radius:16px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .sheet h2{margin:0 0 8px; font-family:Montserrat, sans-serif}
+  .row{display:flex; gap:10px; margin-top:10px}
+  input[type="text"]{width:100%; padding:12px 14px; border-radius:10px; border:1px solid #ddd; font:inherit}
+  @media (max-width:880px){ .card{grid-template-columns:1fr} .right{border-left:0; border-top:1px solid #e7e7ea} }
+</style>
+</head>
+<body>
+<div class="overlay"></div>
+<div class="wrap">
+  <header>
+    <img alt="PBCC Logo" src="https://careandshare.org/wp-content/uploads/2023/07/Picnic_Basket_Catering_Collective_logo-300x289.jpg">
+    <h1>Picnic Basket Trivia
+      <small>Presented by Picnic Basket Catering Collective</small>
+    </h1>
+  </header>
+  <main>
+    <section class="card" role="application" aria-live="polite">
+      <div class="left">
+        <div class="meta">
+          <span class="pill" id="p-name">Player: —</span>
+          <span class="pill">Score: <span id="p-score">0</span></span>
+          <span class="pill">Question <span id="p-idx">1</span>/<span id="p-total">—</span></span>
+          <span class="pill">Difficulty: <span id="p-diff">Easy</span></span>
+        </div>
+        <div class="progress"><div class="bar" id="p-bar"></div></div>
+        <div class="qtext" id="qtext">Loading…</div>
+        <div class="answers" id="answers"></div>
+        <div class="actions">
+          <button class="btn secondary" id="skip">Skip</button>
+          <button class="btn primary" id="next" disabled>Next</button>
+        </div>
+        <div class="muted" id="feedback" style="margin-top:8px"></div>
+      </div>
+      <div class="right">
+        <h3 style="margin:0 0 10px;font-family:Montserrat">Leaderboard</h3>
+        <ol class="leader" id="board"></ol>
+        <div class="muted" style="margin-top:10px">Auto-saves locally. Clear via browser storage.</div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    Background and brand used from PBCC public pages. Logo: Care and Share page. Background: PB Catering “In the Media” image.
+  </footer>
+</div>
+<div class="modal" id="signin">
+  <div class="sheet">
+    <h2>Enter your name to play</h2>
+    <div class="row">
+      <input id="nameInput" type="text" maxlength="40" placeholder="Your name" autocomplete="name" />
+      <button id="go" class="btn primary">Start</button>
+    </div>
+    <div class="muted" style="margin-top:8px">Your name and score stay on this device.</div>
+  </div>
+</div>
+<script>
+(function(){
+  const QUESTIONS = [
+    {type:"tf", text:"True or False: Picnic Basket Catering Collective is based in Colorado Springs.", correct:"True", choices:["True","False"], diff:"Easy"},
+    {type:"mc", text:"Which of these is part of the Collective?", correct:"Buffalo Gals", choices:["Buffalo Gals","Panda Grill","Blue Basket","Mesa Deli"], diff:"Easy"},
+    {type:"mc", text:"What does a picnic basket usually hold?", correct:"Food and utensils", choices:["Jackets","Food and utensils","Shoes","Books"], diff:"Easy"},
+    {type:"tf", text:"True or False: A buffet typically needs serving utensils for each dish.", correct:"True", choices:["True","False"], diff:"Medium"},
+    {type:"mc", text:"In food safety, the 'danger zone' roughly spans:", correct:"40°F–140°F", choices:["0°F–32°F","40°F–140°F","150°F–200°F","220°F–260°F"], diff:"Medium"},
+    {type:"mc", text:"For 50 guests, which is most practical for hot sides at a drop-off?", correct:"Two full-size chafers", choices:["One salad bowl","Two full-size chafers","Six soup ladles","No equipment"], diff:"Medium"},
+    {type:"mc", text:"Which fuel is standard for keeping chafers hot at service?", correct:"Sterno", choices:["Charcoal","Propane","Sterno","Ethanol wipes"], diff:"Hard"},
+    {type:"mc", text:"Which utensil is best for cornbread squares on a buffet?", correct:"Small tongs", choices:["Soup ladle","Chef knife","Small tongs","Skimmer"], diff:"Hard"},
+    {type:"tf", text:"True or False: Cold salads should be placed in chafers.", correct:"False", choices:["True","False"], diff:"Hard"}
+  ];
+  function shuffled(arr){ return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]); }
+  const state = { player:null, idx:0, score:0, order: Array.from({length:QUESTIONS.length}, (_,i)=>i) };
+  const el = {
+    signin: document.getElementById('signin'),
+    nameInput: document.getElementById('nameInput'),
+    go: document.getElementById('go'),
+    qtext: document.getElementById('qtext'),
+    answers: document.getElementById('answers'),
+    next: document.getElementById('next'),
+    skip: document.getElementById('skip'),
+    feedback: document.getElementById('feedback'),
+    pName: document.getElementById('p-name'),
+    pScore: document.getElementById('p-score'),
+    pIdx: document.getElementById('p-idx'),
+    pTotal: document.getElementById('p-total'),
+    pDiff: document.getElementById('p-diff'),
+    pBar: document.getElementById('p-bar'),
+    board: document.getElementById('board')
+  };
+  el.pTotal.textContent = QUESTIONS.length.toString();
+  const KEY = "pbcc_trivia_leaderboard_v1";
+  function getBoard(){ try{ return JSON.parse(localStorage.getItem(KEY)) || []; } catch{ return []; } }
+  function saveBoard(board){ localStorage.setItem(KEY, JSON.stringify(board)); }
+  function upsertScore(name, score){
+    const board = getBoard();
+    const i = board.findIndex(r=>r.name===name);
+    if(i>=0) board[i].score = Math.max(board[i].score, score);
+    else board.push({name, score});
+    board.sort((a,b)=>b.score-a.score);
+    saveBoard(board);
+    renderBoard(name);
+  }
+  function renderBoard(currentName=null){
+    const board = getBoard().slice(0,10);
+    el.board.innerHTML = "";
+    board.forEach((r, idx)=>{
+      const li = document.createElement('li');
+      if (r.name===currentName) li.classList.add('you');
+      li.innerHTML = `<span>${idx+1}. ${r.name}</span><strong>${r.score}</strong>`;
+      el.board.appendChild(li);
+    });
+  }
+  function setPlayer(name){
+    state.player = name.trim().slice(0,40) || "Guest";
+    el.pName.textContent = "Player: " + state.player;
+    renderBoard(state.player);
+  }
+  function difficultyOf(q){ return q.diff || (state.idx<3?"Easy":state.idx<6?"Medium":"Hard"); }
+  function renderQuestion(){
+    const q = QUESTIONS[state.order[state.idx]];
+    el.qtext.textContent = q.text;
+    el.pIdx.textContent = (state.idx+1).toString();
+    const diff = difficultyOf(q);
+    el.pDiff.textContent = diff;
+    el.pBar.style.width = ((state.idx)/QUESTIONS.length*100).toFixed(1)+"%";
+    el.feedback.textContent = "";
+    el.next.disabled = true;
+    el.answers.innerHTML = "";
+    const opts = shuffled(q.choices);
+    opts.forEach(opt=>{
+      const b = document.createElement('button');
+      b.type = "button";
+      b.textContent = opt;
+      b.addEventListener('click', ()=>{
+        [...el.answers.children].forEach(x=>x.disabled=true);
+        if(opt===q.correct){
+          b.classList.add('correct');
+          el.feedback.textContent = "Correct.";
+          state.score += diff==="Easy"?10 : diff==="Medium"?20 : 30;
+        } else {
+          b.classList.add('wrong');
+          [...el.answers.children].forEach(x=>{
+            if(x.textContent===q.correct) x.classList.add('correct');
+          });
+          el.feedback.textContent = "Incorrect.";
+        }
+        el.pScore.textContent = state.score.toString();
+        upsertScore(state.player, state.score);
+        el.next.disabled = false;
+      });
+      el.answers.appendChild(b);
+    });
+  }
+  function nextQuestion(){
+    if(state.idx < QUESTIONS.length-1){
+      state.idx++;
+      renderQuestion();
+    } else {
+      el.qtext.textContent = "All done. Your final score: " + state.score + ".";
+      el.answers.innerHTML = "";
+      el.next.disabled = true;
+      el.skip.disabled = true;
+      el.pBar.style.width = "100%";
+    }
+  }
+  el.go.addEventListener('click', ()=>{
+    const name = el.nameInput.value;
+    setPlayer(name);
+    el.signin.style.display = "none";
+    renderQuestion();
+  });
+  el.nameInput.addEventListener('keydown', e=>{ if(e.key==="Enter") el.go.click(); });
+  el.skip.addEventListener('click', ()=>{
+    state.idx = Math.min(state.idx+1, QUESTIONS.length-1);
+    renderQuestion();
+  });
+  el.next.addEventListener('click', nextQuestion);
+  renderBoard(null);
+})();
+</script>
+</body>
+</html>
